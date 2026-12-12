@@ -1,4 +1,4 @@
-[
+﻿[
     {
         "artist":  "30 Seconds to Mars",
         "album":  "A Beautiful Lie",
@@ -1347,7 +1347,7 @@
         "year":  2017,
         "edition":  "Nuclear Blast",
         "notes":  "",
-        "cover":  "/covers/kreator_godsofviolence.jpeg"
+        "cover":  "/covers/kreator_godsofviolence.jpg"
     },
     {
         "artist":  "Kreator",
@@ -1356,7 +1356,7 @@
         "year":  2022,
         "edition":  "Nuclear Blast",
         "notes":  "",
-        "cover":  "/covers/kreator_hateuberalles.jpeg"
+        "cover":  "/covers/kreator_hateuberalles.jpg"
     },
     {
         "artist":  "Leaves’ Eyes",
@@ -2094,7 +2094,7 @@
         "year":  2005,
         "edition":  "Spikefarm Records / Fono Ltd.",
         "notes":  "",
-        "cover":  "/covers/thewake_deathaholic.jpeg"
+        "cover":  "/covers/thewake_deathaholic.jpg"
     },
     {
         "artist":  "The Zenith Passage",
@@ -2304,3 +2304,4 @@
         "cover":  "/covers/slezy.jpg"
     }
 ]
+
