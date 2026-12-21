@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import albumsData from "./data/albums.json";
 import AddAlbumModal from "./components/AddAlbumModal";
 
@@ -26,7 +26,14 @@ function App() {
   console.log(albumsData);
   const [albums, setAlbums] = useState<Album[]>(albumsData);
   const [selectedAlbum, setSelectedAlbum] = useState<any>(null);
+  const [isCoverExpanded, setIsCoverExpanded] = useState(false);
   const [showAddAlbum, setShowAddAlbum] = useState(false);
+  const [touchAnimatedAlbum, setTouchAnimatedAlbum] = useState<string | null>(null);
+  const touchTimer = useRef<number | null>(null);
+
+  useEffect(() => {
+    setIsCoverExpanded(false);
+  }, [selectedAlbum]);
 
   const cache = useMemo(() => new Map<string, string>(), []);
 
@@ -153,8 +160,70 @@ function App() {
       )
     : -1;
 
+  const handleAlbumClick = (album: Album) => {
+    const albumKey = `${album.artist}-${album.album}`;
+    const isTouchDevice = window.matchMedia(
+      "(hover: none), (pointer: coarse)"
+    ).matches;
+
+    if (touchTimer.current !== null) {
+      window.clearTimeout(touchTimer.current);
+      touchTimer.current = null;
+    }
+
+    if (isTouchDevice) {
+      setTouchAnimatedAlbum(albumKey);
+      touchTimer.current = window.setTimeout(() => {
+        setSelectedAlbum(album);
+        setTouchAnimatedAlbum(null);
+        touchTimer.current = null;
+      }, 280);
+    } else {
+      setSelectedAlbum(album);
+    }
+  };
+
+  useEffect(() => {
+    return () => {
+      if (touchTimer.current !== null) {
+        window.clearTimeout(touchTimer.current);
+      }
+    };
+  }, []);
+
   return (
     <div style={{ padding: "20px" }}>
+      <style>{`
+        .album-card {
+          transform: translateY(0);
+          box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+          transition: transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .album-card img {
+          transition: transform 0.35s ease;
+        }
+
+        @media (hover: hover) and (pointer: fine) {
+          .album-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 14px 28px rgba(0,0,0,0.45);
+          }
+
+          .album-card:hover img {
+            transform: scale(1.05);
+          }
+        }
+
+        .album-card.is-touch-animated {
+          transform: translateY(-5px);
+          box-shadow: 0 14px 28px rgba(0,0,0,0.45);
+        }
+
+        .album-card.is-touch-animated img {
+          transform: scale(1.05);
+        }
+      `}</style>
       <h1>Музыкальная коллекция</h1>
 
       {/* CONTROLS */}
@@ -269,26 +338,18 @@ function App() {
         {filteredAlbums.map((album) => (
           <div
             key={`${album.artist}-${album.album}`}
-            onClick={() => setSelectedAlbum(album)}
+            onClick={() => handleAlbumClick(album)}
+            className={`album-card${
+              touchAnimatedAlbum === `${album.artist}-${album.album}`
+                ? " is-touch-animated"
+                : ""
+            }`}
             style={{
               border: "1px solid #2d2d2d",
               borderRadius: "12px",
               overflow: "hidden",
               cursor: "pointer",
               background: "#1b1b1b",
-              boxShadow: "0 2px 8px rgba(0,0,0,0.25)",
-              transition:
-                "transform 0.25s ease, box-shadow 0.25s ease",
-            }}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.transform = "translateY(-5px)";
-              e.currentTarget.style.boxShadow =
-                "0 14px 28px rgba(0,0,0,0.45)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow =
-                "0 2px 8px rgba(0,0,0,0.25)";
             }}
           >
             {/* COVER */}
@@ -308,14 +369,6 @@ function App() {
                     width: "100%",
                     height: "100%",
                     objectFit: "cover",
-                    transition: "transform 0.35s ease",
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.transform =
-                      "scale(1.05)";
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.transform = "scale(1)";
                   }}
                 />
               ) : (
@@ -485,11 +538,20 @@ function App() {
                 <img
                   src={selectedAlbum.cover}
                   alt={selectedAlbum.album}
+                  onClick={() => {
+                    const isTouchDevice = window.matchMedia(
+                      "(hover: none) and (pointer: coarse)"
+                    ).matches;
+                    if (isTouchDevice) {
+                      setIsCoverExpanded(true);
+                    }
+                  }}
                   style={{
                     width: "350px",
                     maxWidth: "100%",
                     marginBottom: "20px",
                     borderRadius: "10px",
+                    cursor: "default",
                   }}
                 />
               )}
@@ -573,6 +635,41 @@ function App() {
               ❯
             </button>
           </div>
+        </div>
+      )}
+
+      {/* MOBILE COVER VIEWER */}
+      {isCoverExpanded && selectedAlbum?.cover && (
+        <div
+          onClick={() => setIsCoverExpanded(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 10000,
+            background: "rgba(0,0,0,0.96)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "16px",
+          }}
+        >
+          <img
+            src={selectedAlbum.cover}
+            alt={selectedAlbum.album}
+            onClick={(e) => {
+              e.stopPropagation();
+              setIsCoverExpanded(false);
+            }}
+            style={{
+              maxWidth: "96vw",
+              maxHeight: "94vh",
+              width: "auto",
+              height: "auto",
+              objectFit: "contain",
+              borderRadius: "8px",
+              boxShadow: "0 10px 40px rgba(0,0,0,0.6)",
+            }}
+          />
         </div>
       )}
 
