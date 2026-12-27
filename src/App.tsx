@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import "./App.css";
 import albumsData from "./data/albums.json";
-import AddAlbumModal from "./components/AddAlbumModal";
 
 const LASTFM_KEY = "6d5c4fdb6d07dcf953224b2286a6357c";
 
@@ -25,7 +24,6 @@ function App() {
   const [albums, setAlbums] = useState<Album[]>(albumsData);
   const [selectedAlbum, setSelectedAlbum] = useState<Album | null>(null);
   const [isCoverExpanded, setIsCoverExpanded] = useState(false);
-  const [showAddAlbum, setShowAddAlbum] = useState(false);
   const [touchAnimatedAlbum, setTouchAnimatedAlbum] = useState<string | null>(null);
   const touchTimer = useRef<number | null>(null);
   const cache = useMemo(() => new Map<string, string>(), []);
@@ -230,9 +228,6 @@ function App() {
             />
           </label>
 
-          <button className="add-album-button" onClick={() => setShowAddAlbum(true)}>
-            <span aria-hidden="true">＋</span> Добавить релиз
-          </button>
         </div>
       </section>
 
@@ -361,7 +356,6 @@ function App() {
         </div>
       )}
 
-      {showAddAlbum && <AddAlbumModal onClose={() => setShowAddAlbum(false)} />}
     </main>
   );
 }
